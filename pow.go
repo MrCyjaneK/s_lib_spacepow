@@ -1,22 +1,22 @@
 package spacepow
 
 import (
-	"crypto/sha256"
+	"crypto/sha512"
 	"encoding/binary"
 )
 
-func powDigest(payload []byte, nonce uint64) [32]byte {
-	h := sha256.New()
+func powDigest(payload []byte, nonce uint64) [sha512.Size384]byte {
+	h := sha512.New384()
 	h.Write(payload)
 	var n [8]byte
 	binary.BigEndian.PutUint64(n[:], nonce)
 	h.Write(n[:])
-	var out [32]byte
+	var out [sha512.Size384]byte
 	copy(out[:], h.Sum(nil))
 	return out
 }
 
-func meetsDifficulty(digest [32]byte, bits int) bool {
+func meetsDifficulty(digest [sha512.Size384]byte, bits int) bool {
 	if bits <= 0 {
 		return true
 	}
